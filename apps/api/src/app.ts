@@ -1,8 +1,8 @@
 import type { HealthResponseDto } from '@cafe/shared';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import express, { type Express } from 'express';
-import helmet from 'helmet';
+import express, { type Express, type RequestHandler } from 'express';
+import helmet, { type HelmetOptions } from 'helmet';
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -89,15 +89,39 @@ const DEFAULT_WEB_DIST_DIR =
   WEB_DIST_CANDIDATES[0] ??
   resolve(currentModuleDir, '../../web/dist');
 
+type HelmetMiddlewareFactory = (
+  options?: Readonly<HelmetOptions>,
+) => RequestHandler;
+
+/**
+ * Resolves Helmet's middleware factory across ESM (`index.d.mts`) and CJS/namespace
+ * (`index.d.cts`) interop modes used by different Node/Vercel TypeScript resolvers.
+ */
+function resolveHelmetFactory(imported: unknown): HelmetMiddlewareFactory {
+  if (typeof imported === 'function') {
+    return imported as HelmetMiddlewareFactory;
+  }
+  if (
+    imported !== null &&
+    typeof imported === 'object' &&
+    'default' in imported &&
+    typeof imported.default === 'function'
+  ) {
+    return imported.default as HelmetMiddlewareFactory;
+  }
+  throw new TypeError('Unable to initialize helmet middleware.');
+}
+
 export function createApp(env: ApiEnv, deps: AppDependencies = {}): Express {
   const app = express();
 
   const allowedOrigins = new Set(getAllowedOrigins(env));
+  const helmetMiddleware = resolveHelmetFactory(helmet);
 
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(
-    helmet({
+    helmetMiddleware({
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
