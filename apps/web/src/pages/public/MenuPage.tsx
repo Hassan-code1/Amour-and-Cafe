@@ -14,7 +14,7 @@ import { MobileCartBar } from '../../features/cart/MobileCartBar';
 import { MenuFiltersBar } from '../../features/menu/MenuFiltersBar';
 import { MenuItemCard } from '../../features/menu/MenuItemCard';
 import { fetchPublicMenu } from '../../lib/api';
-import { EditorialReveal } from '../../lib/motion';
+import { EditorialReveal, refreshScrollTriggers } from '../../lib/motion';
 
 type MenuLoadState = 'loading' | 'ready' | 'error';
 
@@ -139,6 +139,18 @@ export function MenuPage() {
       }))
       .filter((section) => section.items.length > 0);
   }, [catalog, filteredItems]);
+
+  useEffect(() => {
+    if (loadState !== 'ready' || typeof window === 'undefined') {
+      return undefined;
+    }
+    const frame = window.requestAnimationFrame(() => {
+      refreshScrollTriggers(true);
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+    };
+  }, [loadState, groupedSections.length, filteredItems.length]);
 
   return (
     <>

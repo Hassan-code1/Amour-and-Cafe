@@ -1,14 +1,76 @@
 import { formatTime12h, getCafeNowStatus } from '@cafe/shared';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { usePublicSettings } from '../../app/public-settings-store';
-import { EditorialReveal } from '../../lib/motion';
+import {
+  ensureGsapRegistered,
+  gsap,
+  shouldSkipMotion,
+  useIsomorphicLayoutEffect,
+} from '../../lib/motion';
 import { EditorialRule } from '../ui/EditorialRule';
 import { Eyebrow } from '../ui/Eyebrow';
 import { POLICY_NAV_ITEMS, PRIMARY_NAV_ITEMS } from './navigation';
 
 export function SiteFooter() {
   const { settings } = usePublicSettings();
+  const footerRef = useRef<HTMLElement>(null);
   const nowStatus = getCafeNowStatus(settings);
+
+  useIsomorphicLayoutEffect(() => {
+    const footer = footerRef.current;
+    if (!footer || shouldSkipMotion()) {
+      return undefined;
+    }
+
+    const rect = footer.getBoundingClientRect();
+    if (rect.bottom < 0 || !ensureGsapRegistered()) {
+      return undefined;
+    }
+
+    const ctx = gsap.context(() => {
+      const cols = Array.from(footer.querySelectorAll('[data-anim-footer-col]'));
+      const quoteBar = footer.querySelector('[data-anim-footer-quote-bar]');
+
+      if (cols.length > 0) {
+        gsap.from(cols, {
+          y: 24,
+          opacity: 0,
+          duration: 0.8,
+          stagger: 0.12,
+          ease: 'power3.out',
+          immediateRender: false,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: footer,
+            start: 'top 88%',
+            once: true,
+          },
+        });
+      }
+
+      if (quoteBar) {
+        gsap.from(quoteBar, {
+          scaleY: 0,
+          transformOrigin: 'top center',
+          duration: 0.7,
+          delay: 0.15,
+          ease: 'power3.out',
+          immediateRender: false,
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: footer,
+            start: 'top 88%',
+            once: true,
+          },
+        });
+      }
+    }, footer);
+
+    return () => {
+      ctx.revert();
+    };
+  }, []);
 
   const todaySummary = nowStatus.todayBlackout?.ordersBlocked &&
     nowStatus.todayBlackout.reservationsBlocked
@@ -19,12 +81,13 @@ export function SiteFooter() {
 
   return (
     <footer
+      ref={footerRef}
       data-surface="dark"
       className="bg-olive-nocturne text-parchment border-t border-aged-brass/25"
     >
-      <EditorialReveal className="editorial-container py-14 md:py-16">
+      <div className="editorial-container py-14 md:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-8 lg:grid-cols-12 lg:gap-12">
-          <div className="md:col-span-4 lg:col-span-5">
+          <div data-anim-footer-col className="md:col-span-4 lg:col-span-5">
             <Eyebrow tone="brass">Ranpur · Near IIIT Kota</Eyebrow>
             <p className="mt-3 font-display text-3xl font-medium tracking-tight text-parchment">
               {settings.cafeName}
@@ -32,13 +95,18 @@ export function SiteFooter() {
             <p className="mt-3 max-w-md text-sm leading-relaxed text-parchment/80">
               {settings.tagline}
             </p>
-            <p className="mt-4 max-w-md border-l-2 border-aged-brass/70 pl-3 text-xs leading-relaxed text-parchment/75">
+            <p className="relative mt-4 max-w-md pl-3.5 text-xs leading-relaxed text-parchment/75">
+              <span
+                aria-hidden="true"
+                data-anim-footer-quote-bar
+                className="absolute top-0 bottom-0 left-0 w-[2px] origin-top bg-aged-brass/70"
+              />
               Good coffee, warm plates, and a calm room to linger between
               classes, meetings, and quiet afternoons.
             </p>
           </div>
 
-          <div className="md:col-span-4 lg:col-span-4">
+          <div data-anim-footer-col className="md:col-span-4 lg:col-span-4">
             <Eyebrow tone="brass">Visit &amp; Direct Contact</Eyebrow>
             <address className="mt-4 not-italic text-sm leading-relaxed text-parchment/85">
               <p className="m-0 break-words">{settings.address}</p>
@@ -66,7 +134,7 @@ export function SiteFooter() {
             </div>
           </div>
 
-          <div className="md:col-span-8 lg:col-span-3">
+          <div data-anim-footer-col className="md:col-span-8 lg:col-span-3">
             <div className="grid grid-cols-2 gap-8 lg:grid-cols-1 lg:gap-6">
               <div>
                 <Eyebrow tone="brass">Explore</Eyebrow>
@@ -75,9 +143,13 @@ export function SiteFooter() {
                     <li key={item.to}>
                       <Link
                         to={item.to}
-                        className="inline-flex min-h-[44px] items-center text-sm text-parchment/85 underline-offset-4 hover:text-parchment hover:underline"
+                        className="group relative inline-flex min-h-[44px] items-center text-sm text-parchment/85 transition-colors hover:text-parchment"
                       >
-                        {item.label}
+                        <span>{item.label}</span>
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute right-0 bottom-2.5 left-0 h-px origin-left scale-x-0 bg-aged-brass/85 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                        />
                       </Link>
                     </li>
                   ))}
@@ -91,9 +163,13 @@ export function SiteFooter() {
                     <li key={item.to}>
                       <Link
                         to={item.to}
-                        className="inline-flex min-h-[44px] items-center text-sm text-parchment/85 underline-offset-4 hover:text-parchment hover:underline"
+                        className="group relative inline-flex min-h-[44px] items-center text-sm text-parchment/85 transition-colors hover:text-parchment"
                       >
-                        {item.label}
+                        <span>{item.label}</span>
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute right-0 bottom-2.5 left-0 h-px origin-left scale-x-0 bg-aged-brass/85 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                        />
                       </Link>
                     </li>
                   ))}
@@ -139,7 +215,7 @@ export function SiteFooter() {
             </Link>
           </div>
         </div>
-      </EditorialReveal>
+      </div>
     </footer>
   );
 }

@@ -43,6 +43,11 @@ export function MenuItemCard({
               height={media.height}
               loading="lazy"
               decoding="async"
+              style={
+                media.objectPosition
+                  ? { objectPosition: media.objectPosition }
+                  : undefined
+              }
               className={`h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                 isSoldOut
                   ? 'opacity-60 grayscale-[35%]'

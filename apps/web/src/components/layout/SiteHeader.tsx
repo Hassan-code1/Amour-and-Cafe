@@ -1,9 +1,16 @@
 import { formatPaiseToInr } from '@cafe/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useCart } from '../../app/cart-store';
 import { usePublicSettings } from '../../app/public-settings-store';
 import { useTrack } from '../../app/track-store';
+import {
+  ensureGsapRegistered,
+  gsap,
+  ScrollTrigger,
+  shouldSkipMotion,
+  useIsomorphicLayoutEffect,
+} from '../../lib/motion';
 import { ClockIcon, MenuIcon, ShoppingBagIcon } from '../ui/Icons';
 import { MobileNavDrawer } from './MobileNavDrawer';
 import { PRIMARY_NAV_ITEMS } from './navigation';
@@ -11,76 +18,218 @@ import { PRIMARY_NAV_ITEMS } from './navigation';
 export function SiteHeader() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const drawerOpenRef = useRef(false);
+  const isHiddenRef = useRef(false);
+  const { pathname, hash } = useLocation();
   const { settings } = usePublicSettings();
   const { summary, openCart } = useCart();
   const { activeBookings, openDrawer: openTrackDrawer } = useTrack();
 
+  const syncHeaderOffset = useCallback((hidden: boolean) => {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const height = headerRef.current?.offsetHeight || 77;
+    document.documentElement.style.setProperty(
+      '--site-header-offset',
+      hidden ? '0px' : `${String(height)}px`,
+    );
+  }, []);
+
   useEffect(() => {
+    drawerOpenRef.current = drawerOpen;
+    if (drawerOpen && headerRef.current && !shouldSkipMotion()) {
+      isHiddenRef.current = false;
+      syncHeaderOffset(false);
+      gsap.to(headerRef.current, {
+        yPercent: 0,
+        duration: 0.25,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
+    }
+  }, [drawerOpen, syncHeaderOffset]);
+
+  useEffect(() => {
+    isHiddenRef.current = false;
+    syncHeaderOffset(false);
+    if (headerRef.current && !shouldSkipMotion()) {
+      gsap.set(headerRef.current, { yPercent: 0 });
+    }
     if (typeof window === 'undefined') {
       return undefined;
     }
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 12);
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    const frame = window.requestAnimationFrame(() => {
+      setIsScrolled(window.scrollY > 100);
+    });
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [pathname, hash, syncHeaderOffset]);
+
+  useIsomorphicLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header || typeof window === 'undefined') {
+      return undefined;
+    }
+
+    syncHeaderOffset(false);
+
+    if (shouldSkipMotion() || !ensureGsapRegistered()) {
+      const handleScroll = () => {
+        setIsScrolled(window.scrollY > 12);
+      };
+      const handleResize = () => {
+        syncHeaderOffset(false);
+      };
+      handleScroll();
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      window.addEventListener('resize', handleResize, { passive: true });
+      return () => {
+        window.removeEventListener('scroll', handleScroll);
+        window.removeEventListener('resize', handleResize);
+      };
+    }
+
+    const handleResize = () => {
+      syncHeaderOffset(isHiddenRef.current);
+    };
+    window.addEventListener('resize', handleResize, { passive: true });
+
+    const ctx = gsap.context(() => {
+      const entranceTargets = Array.from(
+        header.querySelectorAll<HTMLElement>('[data-anim-header-item]'),
+      ).filter((el) => el.getClientRects().length > 0);
+
+      if (entranceTargets.length > 0) {
+        gsap.from(entranceTargets, {
+          y: -10,
+          opacity: 0,
+          duration: 0.6,
+          stagger: 0.04,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        });
+      }
+
+      ScrollTrigger.create({
+        start: 'top -100px',
+        end: 99999,
+        onEnter: () => {
+          setIsScrolled(true);
+        },
+        onLeaveBack: () => {
+          setIsScrolled(false);
+          if (isHiddenRef.current) {
+            isHiddenRef.current = false;
+            syncHeaderOffset(false);
+            gsap.to(header, {
+              yPercent: 0,
+              duration: 0.3,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            });
+          }
+        },
+        onUpdate: (self) => {
+          const scrollY = self.scroll();
+          setIsScrolled(scrollY > 100);
+
+          if (drawerOpenRef.current) {
+            return;
+          }
+
+          if (self.direction === 1 && scrollY > 140) {
+            if (!isHiddenRef.current) {
+              isHiddenRef.current = true;
+              syncHeaderOffset(true);
+              gsap.to(header, {
+                yPercent: -100,
+                duration: 0.35,
+                ease: 'power2.out',
+                overwrite: 'auto',
+              });
+            }
+          } else if (self.direction === -1 || scrollY <= 140) {
+            if (isHiddenRef.current) {
+              isHiddenRef.current = false;
+              syncHeaderOffset(false);
+              gsap.to(header, {
+                yPercent: 0,
+                duration: 0.3,
+                ease: 'power3.out',
+                overwrite: 'auto',
+              });
+            }
+          }
+        },
+      });
+    }, header);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      isHiddenRef.current = false;
+      syncHeaderOffset(false);
+      ctx.revert();
+    };
+  }, [syncHeaderOffset]);
 
   const handleClose = useCallback(() => {
     setDrawerOpen(false);
   }, []);
 
   return (
-    <header
-      className={`sticky top-0 z-40 border-b bg-parchment transition-[border-color,box-shadow] duration-200 ${
-        isScrolled
-          ? 'border-olive-nocturne/30 shadow-[0_1px_0_rgba(36,40,32,0.08)]'
-          : 'border-olive-nocturne/15'
-      }`}
-    >
-      <div className="editorial-container flex min-h-[76px] items-center justify-between gap-4 py-4">
-        <div className="min-w-0">
-          <Link
-            to="/"
-            className="group inline-flex min-h-[44px] flex-col justify-center text-olive-nocturne no-underline"
-          >
-            <span className="font-display text-2xl leading-none font-semibold tracking-tight break-words transition-colors group-hover:text-oxblood sm:text-[28px]">
-              {settings.cafeName}
-            </span>
-            <span className="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.22em] text-charcoal-olive/70 sm:block">
-              Ranpur · Kota
-            </span>
-          </Link>
-        </div>
-
-        <nav
-          aria-label="Primary navigation"
-          className="hidden items-center gap-4 md:flex lg:gap-6"
-        >
-          {PRIMARY_NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              className={({ isActive }) =>
-                `inline-flex min-h-[44px] items-center whitespace-nowrap text-sm font-medium tracking-[0.02em] transition-colors ${
-                  isActive
-                    ? 'text-olive-nocturne underline decoration-oxblood decoration-2 underline-offset-8'
-                    : 'text-charcoal-olive hover:text-olive-nocturne hover:underline hover:decoration-olive-nocturne/40 hover:underline-offset-8'
-                }`
-              }
+    <>
+      <header
+        ref={headerRef}
+        className={`sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-200 ${
+          isScrolled
+            ? 'border-olive-nocturne/30 bg-[rgba(241,235,221,0.92)] shadow-[0_1px_0_rgba(36,40,32,0.08)] backdrop-blur-[12px]'
+            : 'border-olive-nocturne/15 bg-parchment'
+        }`}
+      >
+        <div className="editorial-container flex min-h-[76px] items-center justify-between gap-4 py-4">
+          <div className="min-w-0" data-anim-header-item>
+            <Link
+              to="/"
+              className="group inline-flex min-h-[44px] flex-col justify-center text-olive-nocturne no-underline"
             >
-              <span className="lg:hidden">{item.shortLabel ?? item.label}</span>
-              <span className="hidden lg:inline">{item.label}</span>
-            </NavLink>
-          ))}
-        </nav>
+              <span className="font-display text-2xl leading-none font-semibold tracking-tight break-words transition-colors group-hover:text-oxblood sm:text-[28px]">
+                {settings.cafeName}
+              </span>
+              <span className="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.22em] text-charcoal-olive/70 sm:block">
+                Ranpur · Kota
+              </span>
+            </Link>
+          </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center gap-4 md:flex lg:gap-6"
+          >
+            {PRIMARY_NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                data-anim-header-item
+                className={({ isActive }) =>
+                  `inline-flex min-h-[44px] items-center whitespace-nowrap text-sm font-medium tracking-[0.02em] transition-colors ${
+                    isActive
+                      ? 'text-olive-nocturne underline decoration-oxblood decoration-2 underline-offset-8'
+                      : 'text-charcoal-olive hover:text-olive-nocturne hover:underline hover:decoration-olive-nocturne/40 hover:underline-offset-8'
+                  }`
+                }
+              >
+                <span className="lg:hidden">{item.shortLabel ?? item.label}</span>
+                <span className="hidden lg:inline">{item.label}</span>
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2" data-anim-header-item>
           <button
             type="button"
             onClick={(event) => {
@@ -140,14 +289,15 @@ export function SiteHeader() {
           >
             <MenuIcon />
           </button>
+          </div>
         </div>
-      </div>
+      </header>
 
       <MobileNavDrawer
         isOpen={drawerOpen}
         onClose={handleClose}
         triggerRef={triggerRef}
       />
-    </header>
+    </>
   );
 }

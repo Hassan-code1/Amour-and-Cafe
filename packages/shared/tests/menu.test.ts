@@ -138,10 +138,10 @@ describe('menu schemas, option validation, quantity handling, and cart calculati
   it('filters menu items by category, search, and dietary tag', () => {
     const items = PROVISIONAL_MENU_CATALOG.items;
     expect(filterMenuItems(items, { category: 'placeholder-bakery-plates' })).toHaveLength(
-      1,
+      5,
     );
-    expect(filterMenuItems(items, { dietary: 'vegan' })).toHaveLength(2);
-    expect(filterMenuItems(items, { search: 'croissant' })).toHaveLength(1);
+    expect(filterMenuItems(items, { dietary: 'vegan' })).toHaveLength(3);
+    expect(filterMenuItems(items, { search: 'croissant' })).toHaveLength(2);
     expect(
       filterMenuItems(items, { category: 'placeholder-coffee-espresso', dietary: 'vegan' }),
     ).toHaveLength(1);

@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import { useEffect, useLayoutEffect } from 'react';
 
 export const LUXURY_EASE_CSS = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -95,10 +96,14 @@ export function prefersReducedMotion(): boolean {
 }
 
 /**
- * Returns true when animations should be bypassed (SSR, jsdom without matchMedia, or reduced motion).
+ * Returns true when animations should be bypassed (SSR, jsdom without layout APIs, or reduced motion).
  */
 export function shouldSkipMotion(): boolean {
-  if (!isBrowserClient() || typeof window.matchMedia !== 'function') {
+  if (
+    !isBrowserClient() ||
+    typeof window.matchMedia !== 'function' ||
+    typeof window.ResizeObserver === 'undefined'
+  ) {
     return true;
   }
   return prefersReducedMotion();
@@ -123,7 +128,7 @@ export function ensureGsapRegistered(): boolean {
   }
 
   if (!pluginsRegistered) {
-    gsap.registerPlugin(ScrollTrigger);
+    gsap.registerPlugin(ScrollTrigger, SplitText);
     pluginsRegistered = true;
   }
 
@@ -147,4 +152,4 @@ export const useIsomorphicLayoutEffect = isBrowserClient()
   ? useLayoutEffect
   : useEffect;
 
-export { gsap, ScrollTrigger };
+export { gsap, ScrollTrigger, SplitText };

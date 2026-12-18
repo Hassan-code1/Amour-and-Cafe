@@ -7,6 +7,7 @@
 @import '@fontsource/manrope/500.css';
 @import '@fontsource/manrope/600.css';
 @import '@fontsource/manrope/700.css';
+@import 'lenis/dist/lenis.css';
 @import 'tailwindcss';
 @import './tokens.css';
 
@@ -30,6 +31,10 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+  }
+
+  html.lenis-smooth {
+    scroll-behavior: auto !important;
   }
 
   body {
@@ -100,9 +105,54 @@
   }
 }
 
+.anim-line-mask {
+  overflow: clip;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+@media (min-width: 1024px) {
+  [data-testimonials-pinned='true'] [data-anim-voices-meta] {
+    display: flex;
+  }
+
+  [data-testimonials-pinned='true'] [data-anim-voices-viewport] {
+    overflow: hidden;
+  }
+
+  [data-testimonials-pinned='true'] [data-anim-voices-track] {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    width: max-content;
+    border-bottom-width: 0;
+  }
+
+  [data-testimonials-pinned='true'] [data-voice-card] {
+    width: clamp(390px, 38vw, 520px);
+    flex: 0 0 auto;
+    border-bottom-width: 0;
+    border-right: 1px solid #d4cbbb;
+    padding: 2.25rem 2.75rem;
+  }
+
+  [data-testimonials-pinned='true'] [data-voice-card]:first-child {
+    padding-left: 0;
+  }
+
+  [data-testimonials-pinned='true'] [data-voice-card]:last-child {
+    border-right-width: 0;
+    padding-right: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  [data-anim-cursor-pill] {
+    display: none !important;
   }
 
   *,

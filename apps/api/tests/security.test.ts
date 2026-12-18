@@ -93,6 +93,27 @@ describe('security controls, redaction, headers, and owner bootstrap', () => {
     expect(disallowedCors.headers['access-control-allow-origin']).toBeUndefined();
     expect(disallowedCors.headers['access-control-allow-credentials']).toBeUndefined();
 
+    const defaultEnvApp = createApp(parseEnv({ NODE_ENV: 'test' }), {
+      authRepository: new InMemoryAuthRepository(),
+      auditRepository: new InMemoryAuditRepository(),
+    });
+    for (const allowedOrigin of [
+      'http://localhost:5173',
+      'https://amourandcafe.vercel.app',
+      'https://cafe.hassansindhi.in',
+      'https://www.cafe.hassansindhi.in',
+    ]) {
+      const allowedRes = await request(defaultEnvApp)
+        .get('/api/v1/health')
+        .set('Origin', allowedOrigin);
+      expect(allowedRes.headers['access-control-allow-origin']).toBe(allowedOrigin);
+      expect(allowedRes.headers['access-control-allow-credentials']).toBe('true');
+    }
+    const defaultDisallowed = await request(defaultEnvApp)
+      .get('/api/v1/health')
+      .set('Origin', 'https://untrusted.example.com');
+    expect(defaultDisallowed.headers['access-control-allow-origin']).toBeUndefined();
+
     // Oversized JSON payload (> 100kb) rejected with 413 JSON envelope
     const oversizedRes = await request(app)
       .post('/api/v1/admin/auth/login')

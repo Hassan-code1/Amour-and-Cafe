@@ -5,7 +5,7 @@ import {
 } from '@cafe/shared';
 import { Link } from 'react-router-dom';
 import { usePublicSettings } from '../../app/public-settings-store';
-import { EditorialReveal, MagneticHairlineButton } from '../../lib/motion';
+import { MagneticHairlineButton } from '../../lib/motion';
 import { AnchorButton, LinkButton } from '../ui/Button';
 import { Eyebrow } from '../ui/Eyebrow';
 import {
@@ -33,74 +33,117 @@ export function VisitCampusSection() {
     <section
       aria-labelledby="home-visit-campus-heading"
       data-surface="light"
+      data-anim-section="visit"
       className="bg-parchment py-16 text-charcoal-olive md:py-24"
     >
       <div className="editorial-container">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-8 lg:grid-cols-12 lg:items-stretch lg:gap-12">
-          <EditorialReveal className="flex flex-col justify-between md:col-span-4 lg:col-span-6">
+          <div
+            data-anim-visit-left
+            className="flex flex-col justify-between md:col-span-4 lg:col-span-6"
+          >
             <div>
               <Eyebrow tone="oxblood">Visit Us · Ranpur, Kota</Eyebrow>
               <h2
                 id="home-visit-campus-heading"
-                className="mt-3 m-0 font-display text-[34px] leading-[1.08] font-medium text-olive-nocturne md:text-[44px]"
+                data-anim-visit-title
+                className="mt-3 pb-1 m-0 font-display text-[34px] leading-[1.12] font-medium text-olive-nocturne md:text-[44px]"
               >
                 Steps from IIIT Kota, built for quiet work and warm company.
               </h2>
 
-              <dl className="mt-7 m-0 divide-y divide-olive-nocturne/15 border-y border-olive-nocturne/15 text-sm">
-                <div className="flex items-start gap-3 py-4">
-                  <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-oxblood" />
-                  <div className="min-w-0">
-                    <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal-olive/75">
-                      Campus Address
-                    </dt>
-                    <dd className="mt-1 m-0 break-words font-medium leading-relaxed text-olive-nocturne">
-                      {settings.address}
-                    </dd>
+              <dl data-anim-visit-list className="mt-7 m-0 text-sm">
+                <div>
+                  <span
+                    aria-hidden="true"
+                    data-anim-visit-line
+                    className="block h-px w-full bg-olive-nocturne/15"
+                  />
+                  <div
+                    data-anim-visit-row
+                    className="flex items-start gap-3 py-4"
+                  >
+                    <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-oxblood" />
+                    <div className="min-w-0">
+                      <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal-olive/75">
+                        Campus Address
+                      </dt>
+                      <dd className="mt-1 m-0 break-words font-medium leading-relaxed text-olive-nocturne">
+                        {settings.address}
+                      </dd>
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 py-4">
-                  <ClockIcon className="mt-0.5 h-4 w-4 shrink-0 text-oxblood" />
-                  <div className="min-w-0 flex-1">
-                    <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal-olive/75">
-                      Live Opening Hours ({todayLabel})
-                    </dt>
-                    <dd className="mt-1 m-0 flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="font-semibold tabular-nums text-olive-nocturne">
-                        {nowStatus.isOpenNow ? 'Open now' : 'Currently closed'} ·{' '}
-                        {todayHoursLabel}
-                      </span>
-                      <Link
-                        to="/hours"
-                        className="text-xs font-semibold text-oxblood underline-offset-4 hover:underline"
-                      >
-                        Full weekly hours
-                      </Link>
-                    </dd>
+                <div>
+                  <span
+                    aria-hidden="true"
+                    data-anim-visit-line
+                    className="block h-px w-full bg-olive-nocturne/15"
+                  />
+                  <div
+                    data-anim-visit-row
+                    className="flex items-start gap-3 py-4"
+                  >
+                    <ClockIcon className="mt-0.5 h-4 w-4 shrink-0 text-oxblood" />
+                    <div className="min-w-0 flex-1">
+                      <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal-olive/75">
+                        Live Opening Hours ({todayLabel})
+                      </dt>
+                      <dd className="mt-1 m-0 flex flex-wrap items-baseline justify-between gap-2">
+                        <span className="font-semibold tabular-nums text-olive-nocturne">
+                          {nowStatus.isOpenNow ? 'Open now' : 'Currently closed'}{' '}
+                          · {todayHoursLabel}
+                        </span>
+                        <Link
+                          to="/hours"
+                          className="text-xs font-semibold text-oxblood underline-offset-4 hover:underline"
+                        >
+                          Full weekly hours
+                        </Link>
+                      </dd>
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 py-4">
-                  <PhoneIcon className="mt-0.5 h-4 w-4 shrink-0 text-oxblood" />
-                  <div>
-                    <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal-olive/75">
-                      Counter &amp; Table Inquiries
-                    </dt>
-                    <dd className="mt-1 m-0">
-                      <a
-                        href={`tel:${settings.phone.replace(/\s+/g, '')}`}
-                        className="inline-flex min-h-[36px] items-center font-semibold tabular-nums text-olive-nocturne underline-offset-4 hover:text-oxblood hover:underline"
-                      >
-                        {settings.phone}
-                      </a>
-                    </dd>
+                <div>
+                  <span
+                    aria-hidden="true"
+                    data-anim-visit-line
+                    className="block h-px w-full bg-olive-nocturne/15"
+                  />
+                  <div
+                    data-anim-visit-row
+                    className="flex items-start gap-3 py-4"
+                  >
+                    <PhoneIcon className="mt-0.5 h-4 w-4 shrink-0 text-oxblood" />
+                    <div>
+                      <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal-olive/75">
+                        Counter &amp; Table Inquiries
+                      </dt>
+                      <dd className="mt-1 m-0">
+                        <a
+                          href={`tel:${settings.phone.replace(/\s+/g, '')}`}
+                          className="inline-flex min-h-[36px] items-center font-semibold tabular-nums text-olive-nocturne underline-offset-4 hover:text-oxblood hover:underline"
+                        >
+                          {settings.phone}
+                        </a>
+                      </dd>
+                    </div>
                   </div>
+                  <span
+                    aria-hidden="true"
+                    data-anim-visit-line
+                    className="block h-px w-full bg-olive-nocturne/15"
+                  />
                 </div>
               </dl>
 
               <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-[2px] border border-olive-nocturne/15 bg-limestone/45 p-4">
+                <div
+                  data-anim-visit-box
+                  className="rounded-[2px] border border-olive-nocturne/15 bg-limestone/45 p-4"
+                >
                   <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.15em] text-oxblood">
                     Study &amp; Work Tables
                   </p>
@@ -110,7 +153,10 @@ export function VisitCampusSection() {
                   </p>
                 </div>
 
-                <div className="rounded-[2px] border border-olive-nocturne/15 bg-limestone/45 p-4">
+                <div
+                  data-anim-visit-box
+                  className="rounded-[2px] border border-olive-nocturne/15 bg-limestone/45 p-4"
+                >
                   <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.15em] text-oxblood">
                     Takeaway Express Counter
                   </p>
@@ -125,7 +171,10 @@ export function VisitCampusSection() {
               </div>
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div
+              data-anim-visit-ctas
+              className="mt-7 flex flex-wrap items-center gap-3"
+            >
               {settings.mapUrl ? (
                 <MagneticHairlineButton>
                   <AnchorButton
@@ -154,20 +203,22 @@ export function VisitCampusSection() {
                 </LinkButton>
               </MagneticHairlineButton>
             </div>
-          </EditorialReveal>
+          </div>
 
-          <EditorialReveal
-            delay={0.1}
-            clip
+          <div
+            data-anim-pin-perspective
             className="md:col-span-4 lg:col-span-5 lg:col-start-8"
+            style={{ perspective: '1200px', transformStyle: 'preserve-3d' }}
           >
             <div
               data-surface="dark"
+              data-anim-pin-card
               className="relative flex h-full min-h-[340px] flex-col justify-between overflow-hidden rounded-[2px] border border-aged-brass/40 bg-olive-nocturne p-7 text-parchment md:p-9"
             >
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-20"
+                data-anim-pin-grid
+                className="pointer-events-none absolute -inset-y-8 inset-x-0 opacity-20"
                 style={{
                   backgroundImage:
                     'linear-gradient(to right, rgba(182, 154, 112, 0.35) 1px, transparent 1px), linear-gradient(to bottom, rgba(182, 154, 112, 0.35) 1px, transparent 1px)',
@@ -182,12 +233,22 @@ export function VisitCampusSection() {
                     {settings.cafeName}
                   </p>
                 </div>
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-aged-brass/60 bg-olive-nocturne text-aged-brass">
-                  <MapPinIcon className="h-5 w-5" />
+                <span className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-aged-brass/60 bg-olive-nocturne text-aged-brass">
+                  <span
+                    aria-hidden="true"
+                    data-anim-pin-ring
+                    className="pointer-events-none absolute inset-0 rounded-[2px] border border-aged-brass/55"
+                  />
+                  <MapPinIcon className="relative z-10 h-5 w-5" />
                 </span>
               </div>
 
-              <div className="relative z-10 my-8 border-l-2 border-aged-brass/75 pl-4">
+              <div className="relative z-10 my-8 pl-4">
+                <span
+                  aria-hidden="true"
+                  data-anim-coord-bar
+                  className="absolute top-0 bottom-0 left-0 w-[2px] origin-top bg-aged-brass/75"
+                />
                 <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.18em] text-aged-brass">
                   Coordinates
                 </p>
@@ -230,7 +291,7 @@ export function VisitCampusSection() {
                 </div>
               </div>
             </div>
-          </EditorialReveal>
+          </div>
         </div>
       </div>
     </section>

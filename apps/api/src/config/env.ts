@@ -27,6 +27,13 @@ const optionalPostgresUrl = z.preprocess(
     .optional(),
 );
 
+export const DEFAULT_FRONTEND_ORIGINS = [
+  'http://localhost:5173',
+  'https://amourandcafe.vercel.app',
+  'https://cafe.hassansindhi.in',
+  'https://www.cafe.hassansindhi.in',
+] as const;
+
 export const EnvSchema = z
   .object({
     NODE_ENV: z
@@ -35,7 +42,7 @@ export const EnvSchema = z
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     FRONTEND_ORIGIN: z
       .string()
-      .default('http://localhost:5173')
+      .default(DEFAULT_FRONTEND_ORIGINS.join(','))
       .refine(
         (val) =>
           val

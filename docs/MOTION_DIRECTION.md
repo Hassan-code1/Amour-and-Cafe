@@ -142,3 +142,19 @@
 | `EditorialReveal` | Scroll-triggered reveal with `gsap.context()` cleanup, `immediateRender: false`, optional `clip` & `staggerSelector` | `delay = 0`, `y = 16`, `duration = 0.72`, `clip = false`, `stagger = 0.06`, `start = 'top 88%'`, `once = true`, `as = 'div'` |
 | `ParallaxFrame` | `±18px` vertical scrub parallax inside `overflow-hidden rounded-[2px]` | `distance = 18`, `overscan = 1.08`, `scrub = 0.4`, `disabled = false` |
 | `MagneticHairlineButton` | Restrained `200ms` magnetic pointer micro-interaction (`(pointer: fine)` + reduced-motion safe) | `strength = 0.18`, `maxOffset = 5`, `duration = 0.2`, `showHairline = false`, `hairlineTone = 'oxblood'` |
+
+---
+
+## 5. Stage 5 — Home Page Noomo-Inspired GSAP + Lenis Choreography
+
+The Home page (`/`) layers `lenis` smooth wheel scrolling (`duration: 1.15`, `wheelMultiplier: 0.95`, synced via `lenis.on('scroll', ScrollTrigger.update)` and `gsap.ticker`) with a dedicated modular hook (`apps/web/src/hooks/useHomeScrollChoreography.ts`) targeting `[data-anim-*]` markers:
+
+- **Sticky Header (`SiteHeader`):** Initial staggered entrance (`y: -10 -> 0`, `stagger: 0.04`), scroll-aware hide on scroll down past `140px`, glass-compressed parchment reveal on scroll up (`backdrop-blur-[12px]`, `rgba(241, 235, 221, 0.92)`), and sibling `<MobileNavDrawer>` outside `<header>` so header transforms/filters never clip fixed drawers.
+- **Hero (`[data-anim-section="hero"]`):** Mount `SplitText` masked line reveals (`pb-1`, `.anim-line-mask` descender padding, reverted `onComplete`), `clipPath` exterior frame reveal, radial ambient brass glow drift, and multi-plane `scrub: 1` depth parallax.
+- **01 · The Space (`[data-anim-section="space"]`):** Horizontal-scrubbed monumental watermark (`0.035` opacity), scroll-scrubbed word-by-word ink-fill reveal (`opacity: 0.28 -> 1`), vertical curtain reveal + inner zoom parallax, and counter-drifting `1px` aged-brass corner frame.
+- **02 · Coffee & Kitchen (`[data-anim-section="craft"]`):** Asymmetric counter-parallax (`±36px` / `±16px`), left-to-right `scaleX` ledger hairlines, and `(pointer: fine)` row hover shifts (`x: 8`, brass tint, oxblood highlight).
+- **Kinetic Editorial Band (`[data-anim-section="band"]`):** Center-outward `1px` rule draws (`scaleX: 0 -> 1`) and horizontal headline drift inside `overflow-x-clip`.
+- **03 · Voices from Campus & Kota (`TestimonialsSection`):** Desktop (`min-width: 1024px`) pins the section (`pin: true`, `anticipatePin: 1`, `end: '+=180%'`) and scrubs a horizontal 4-card rail with live progress bar + `01 — 04` counter; `<1024px`, SSR, jsdom, and `prefers-reduced-motion: reduce` remain in the responsive 1/2-column grid with zero horizontal clipping.
+- **Visit Us & Site Pin (`VisitCampusSection`):** Masked heading entrance, sequential left-to-right `scaleX` rules, and a `perspective: 1200px` 3D-to-flat scrubbed dark blueprint card with grid drift, downward brass coordinates bar (`scaleY`), and subtle pin ring pulse.
+- **Footer (`SiteFooter`):** Staggered column reveal, downward quote border draw (`scaleY`), and left-to-right sliding link underlines (`Explore` & `Policies`).
+- **Pointer Micro-Interactions:** Frosted parchment `PhotoCursorPill` (`gsap.quickTo`, `(pointer: fine)` only) over the three large Home editorial photographs, plus `MagneticHairlineButton` (`±5px`) on primary CTAs.

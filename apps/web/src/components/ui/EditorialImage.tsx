@@ -7,6 +7,8 @@ const ASPECT_CLASSES: Record<BrandAspect, string> = {
   '1/1': 'aspect-square',
 };
 
+export type DataAttributeMap = Partial<Record<`data-${string}`, string>>;
+
 export interface EditorialImageProps {
   photo: BrandPhoto;
   aspectRatio?: BrandAspect;
@@ -16,6 +18,10 @@ export interface EditorialImageProps {
   showCaption?: boolean;
   captionOverride?: string;
   className?: string;
+  frameAttributes?: DataAttributeMap;
+  imageWrapAttributes?: DataAttributeMap;
+  imgAttributes?: DataAttributeMap;
+  captionAttributes?: DataAttributeMap;
 }
 
 export function EditorialImage({
@@ -27,6 +33,10 @@ export function EditorialImage({
   showCaption = true,
   captionOverride,
   className = '',
+  frameAttributes,
+  imageWrapAttributes,
+  imgAttributes,
+  captionAttributes,
 }: EditorialImageProps) {
   const isDark = tone === 'on-dark';
   const resolvedAspect = aspectRatio ?? photo.aspectRatio;
@@ -35,30 +45,35 @@ export function EditorialImage({
   return (
     <figure className={`m-0 ${className}`}>
       <div
+        {...frameAttributes}
         className={`overflow-hidden rounded-[2px] border ${
           isDark
             ? 'border-aged-brass/35 bg-olive-nocturne'
             : 'border-olive-nocturne/20 bg-limestone/45'
         } ${ASPECT_CLASSES[resolvedAspect]}`}
       >
-        <img
-          src={photo.src}
-          alt={photo.alt}
-          width={photo.width}
-          height={photo.height}
-          loading={loading}
-          decoding="async"
-          fetchPriority={fetchPriority}
-          style={
-            photo.objectPosition
-              ? { objectPosition: photo.objectPosition }
-              : undefined
-          }
-          className="h-full w-full object-cover"
-        />
+        <div {...imageWrapAttributes} className="h-full w-full">
+          <img
+            {...imgAttributes}
+            src={photo.src}
+            alt={photo.alt}
+            width={photo.width}
+            height={photo.height}
+            loading={loading}
+            decoding="async"
+            fetchPriority={fetchPriority}
+            style={
+              photo.objectPosition
+                ? { objectPosition: photo.objectPosition }
+                : undefined
+            }
+            className="h-full w-full object-cover"
+          />
+        </div>
       </div>
       {showCaption && resolvedCaption && (
         <figcaption
+          {...captionAttributes}
           className={`mt-3 text-xs leading-relaxed ${
             isDark ? 'text-parchment/75' : 'text-charcoal-olive/80'
           }`}

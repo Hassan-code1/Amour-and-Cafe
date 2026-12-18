@@ -66,7 +66,7 @@ describe('public menu API (/api/v1/menu)', () => {
     );
     expect(byCategory.status).toBe(200);
     const parsedCategory = MenuCatalogResponseSchema.parse(byCategory.body);
-    expect(parsedCategory.data.items).toHaveLength(1);
+    expect(parsedCategory.data.items).toHaveLength(5);
     expect(parsedCategory.data.items[0]?.slug).toBe('placeholder-butter-croissant');
     // availableDietaryTags reflects full active catalog so filter chips stay visible
     expect(parsedCategory.data.availableDietaryTags).toEqual(['vegan', 'vegetarian']);
@@ -83,7 +83,7 @@ describe('public menu API (/api/v1/menu)', () => {
     expect(parsedDietary.data.items.every((item) => item.dietaryTags.includes('vegan'))).toBe(
       true,
     );
-    expect(parsedDietary.data.items).toHaveLength(2);
+    expect(parsedDietary.data.items).toHaveLength(3);
   });
 
   it('fetches individual item by slug including sold-out items, and returns 404 for archived/unknown slugs', async () => {

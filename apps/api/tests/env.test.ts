@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseEnv } from '../src/config/env.js';
+import { DEFAULT_FRONTEND_ORIGINS, parseEnv } from '../src/config/env.js';
 
 describe('environment validation', () => {
   it('applies safe defaults in development', () => {
@@ -7,7 +7,7 @@ describe('environment validation', () => {
 
     expect(env.NODE_ENV).toBe('development');
     expect(env.PORT).toBe(4000);
-    expect(env.FRONTEND_ORIGIN).toBe('http://localhost:5173');
+    expect(env.FRONTEND_ORIGIN).toBe(DEFAULT_FRONTEND_ORIGINS.join(','));
     expect(env.SESSION_SECRET).toBeUndefined();
   });
 

@@ -20,6 +20,7 @@ export {
   refreshScrollTriggers,
   ScrollTrigger,
   shouldSkipMotion,
+  SplitText,
   useIsomorphicLayoutEffect,
 } from './gsapSetup';
 export {

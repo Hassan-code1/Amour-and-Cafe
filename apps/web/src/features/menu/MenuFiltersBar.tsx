@@ -39,7 +39,7 @@ export function MenuFiltersBar({
   return (
     <section
       aria-label="Menu filters and category navigation"
-      className="z-30 border-b border-olive-nocturne/15 bg-parchment md:sticky md:top-[76px]"
+      className="z-30 border-b border-olive-nocturne/15 bg-parchment md:sticky md:top-[var(--site-header-offset,77px)] md:transition-[top] md:duration-300 md:ease-out motion-reduce:transition-none"
     >
       <div className="editorial-container py-4 space-y-4">
         <div
