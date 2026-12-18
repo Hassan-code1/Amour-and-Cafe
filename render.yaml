@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: amour-and-cafe-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build:shared && npm run db:generate && npm run build --workspace=@cafe/api
+    startCommand: npm run start --workspace=@cafe/api
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: SERVE_WEB_DIST
+        value: "false"
+      - key: COOKIE_SAME_SITE
+        value: none
+      - key: SESSION_TTL_HOURS
+        value: "12"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: PUBLIC_SITE_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: SUPABASE_JWKS_URL
+        sync: false

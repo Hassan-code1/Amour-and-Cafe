@@ -1,0 +1,286 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum AdminRole {
+  OWNER
+  STAFF
+}
+
+enum FulfilmentType {
+  PICKUP
+  DINE_IN
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  PAY_AT_COUNTER
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  WAIVED
+  REFUNDED
+}
+
+enum PaymentProvider {
+  COUNTER
+  RAZORPAY
+}
+
+enum PaymentRecordStatus {
+  PENDING
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  SEATED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+model AdminUser {
+  id           String         @id @default(uuid())
+  name         String
+  email        String         @unique
+  passwordHash String
+  role         AdminRole      @default(STAFF)
+  isActive     Boolean        @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  sessions     AdminSession[]
+  auditLogs    AuditLog[]
+}
+
+model AdminSession {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([userId])
+}
+
+model MenuCategory {
+  id          String     @id @default(uuid())
+  name        String
+  slug        String     @unique
+  description String?
+  sortOrder   Int        @default(0)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  items       MenuItem[]
+
+  @@index([isActive, sortOrder])
+}
+
+model MenuItem {
+  id              String            @id @default(uuid())
+  categoryId      String
+  name            String
+  slug            String            @unique
+  description     String
+  basePricePaise  Int
+  imageUrl        String?
+  imageAlt        String            @default("")
+  dietaryTags     String[]          @default([])
+  allergens       String[]          @default([])
+  prepTimeMinutes Int?
+  isAvailable     Boolean           @default(true)
+  isFeatured      Boolean           @default(false)
+  isArchived      Boolean           @default(false)
+  sortOrder       Int               @default(0)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  category        MenuCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  optionGroups    MenuOptionGroup[]
+  orderItems      OrderItem[]
+
+  @@index([categoryId, isArchived, isAvailable, sortOrder])
+}
+
+model MenuOptionGroup {
+  id         String       @id @default(uuid())
+  menuItemId String
+  name       String
+  isRequired Boolean      @default(false)
+  minSelect  Int          @default(0)
+  maxSelect  Int          @default(1)
+  sortOrder  Int          @default(0)
+  menuItem   MenuItem     @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  options    MenuOption[]
+
+  @@index([menuItemId, sortOrder])
+}
+
+model MenuOption {
+  id              String          @id @default(uuid())
+  optionGroupId   String
+  name            String
+  priceDeltaPaise Int             @default(0)
+  isAvailable     Boolean         @default(true)
+  sortOrder       Int             @default(0)
+  optionGroup     MenuOptionGroup @relation(fields: [optionGroupId], references: [id], onDelete: Cascade)
+
+  @@index([optionGroupId, sortOrder])
+}
+
+model Order {
+  id               String         @id @default(uuid())
+  orderNumber      String         @unique
+  trackingToken    String         @unique
+  fulfilmentType   FulfilmentType
+  tableLabel       String?
+  customerName     String
+  customerPhone    String
+  notes            String?
+  status           OrderStatus    @default(PENDING)
+  paymentMethod    PaymentMethod  @default(PAY_AT_COUNTER)
+  paymentStatus    PaymentStatus  @default(UNPAID)
+  subtotalPaise    Int
+  taxPaise         Int
+  totalPaise       Int
+  estimatedReadyAt DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  items            OrderItem[]
+  payments         Payment[]
+
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id                      String    @id @default(uuid())
+  orderId                 String
+  menuItemId              String?
+  itemNameSnapshot        String
+  unitBasePricePaise      Int
+  selectedOptionsSnapshot Json
+  quantity                Int
+  lineTotalPaise          Int
+  order                   Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem                MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([menuItemId])
+}
+
+model Payment {
+  id                String              @id @default(uuid())
+  orderId           String
+  provider          PaymentProvider     @default(COUNTER)
+  providerOrderId   String?
+  providerPaymentId String?             @unique
+  idempotencyKey    String?             @unique
+  amountPaise       Int
+  currency          String              @default("INR")
+  status            PaymentRecordStatus @default(PENDING)
+  verifiedAt        DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  order             Order               @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, status])
+}
+
+model Reservation {
+  id               String            @id @default(uuid())
+  confirmationCode String            @unique
+  trackingToken    String            @unique
+  idempotencyKey   String?           @unique
+  reservationDate  DateTime          @db.Date
+  slotTime         String
+  durationMinutes  Int
+  partySize        Int
+  customerName     String
+  customerPhone    String
+  specialRequests  String?
+  status           ReservationStatus @default(CONFIRMED)
+  cancelledAt      DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([reservationDate, slotTime, status])
+}
+
+model BusinessHours {
+  id        String  @id @default(uuid())
+  dayOfWeek Int     @unique
+  isOpen    Boolean @default(true)
+  openTime  String
+  closeTime String
+}
+
+model BlackoutDate {
+  id                  String   @id @default(uuid())
+  date                DateTime @unique @db.Date
+  reason              String?
+  ordersBlocked       Boolean  @default(true)
+  reservationsBlocked Boolean  @default(true)
+  createdAt           DateTime @default(now())
+}
+
+model CafeSettings {
+  id                        Int      @id @default(1)
+  cafeName                  String
+  tagline                   String
+  storyCopy                 String
+  address                   String
+  phone                     String
+  email                     String
+  mapUrl                    String?
+  timezone                  String   @default("Asia/Kolkata")
+  currency                  String   @default("INR")
+  taxRateBps                Int      @default(500)
+  pricesIncludeTax          Boolean  @default(true)
+  pickupEnabled             Boolean  @default(true)
+  dineInEnabled             Boolean  @default(true)
+  pickupLeadTimeMinutes     Int      @default(20)
+  slotIntervalMinutes       Int      @default(30)
+  slotDurationMinutes       Int      @default(90)
+  maxCoversPerSlot          Int      @default(24)
+  maxPartySize              Int      @default(8)
+  bookingAdvanceDays        Int      @default(14)
+  minBookingNoticeMinutes   Int      @default(60)
+  cancellationCutoffMinutes Int      @default(120)
+  updatedAt                 DateTime @updatedAt
+}
+
+model AuditLog {
+  id          String     @id @default(uuid())
+  actorUserId String?
+  action      String
+  targetType  String
+  targetId    String
+  metadata    Json
+  createdAt   DateTime   @default(now())
+  actorUser   AdminUser? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([targetType, targetId])
+}

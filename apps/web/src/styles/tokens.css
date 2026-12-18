@@ -1,0 +1,32 @@
+:root {
+  /* Provisional Editorial Palette (docs/DESIGN_SYSTEM.md) */
+  --color-olive-nocturne: #242820;
+  --color-parchment: #f1ebdd;
+  --color-oxblood: #672f35;
+  --color-aged-brass: #b69a70;
+  --color-limestone: #ddd4c3;
+  --color-charcoal-olive: #393a32;
+
+  /* Semantic Surface & Text Tokens */
+  --surface-canvas: var(--color-parchment);
+  --surface-secondary: var(--color-limestone);
+  --surface-dark: var(--color-olive-nocturne);
+  --text-primary: var(--color-charcoal-olive);
+  --text-strong: var(--color-olive-nocturne);
+  --text-on-dark: var(--color-parchment);
+  --accent-primary: var(--color-oxblood);
+  --accent-detail: var(--color-aged-brass);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Layout & Geometry */
+  --container-max: 1440px;
+  --radius-editorial: 2px;
+  --radius-admin: 6px;
+  --touch-target-min: 44px;
+
+  /* Motion */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+}

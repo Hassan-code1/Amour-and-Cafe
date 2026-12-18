@@ -1,0 +1,206 @@
+Folder structure for d:\Workspace\cafe
+
+cafe/
+├── apps/
+│   ├── api/
+│   │   ├── prisma/
+│   │   │   ├── migrations/
+│   │   │   │   ├── 20261214000000_init/
+│   │   │   │   │   └── migration.sql
+│   │   │   │   ├── 20261214120000_reservation_idempotency/
+│   │   │   │   │   └── migration.sql
+│   │   │   │   └── migration_lock.toml
+│   │   │   ├── schema.prisma
+│   │   │   └── seed.ts
+│   │   ├── src/
+│   │   │   ├── config/
+│   │   │   │   ├── cookies.ts
+│   │   │   │   └── env.ts
+│   │   │   ├── lib/
+│   │   │   │   ├── db.ts
+│   │   │   │   ├── http-error.ts
+│   │   │   │   ├── logger.ts
+│   │   │   │   ├── money.ts
+│   │   │   │   ├── password.ts
+│   │   │   │   ├── time.ts
+│   │   │   │   └── tokens.ts
+│   │   │   ├── middleware/
+│   │   │   │   ├── auth.ts
+│   │   │   │   ├── csrf-origin.ts
+│   │   │   │   ├── error-handler.ts
+│   │   │   │   ├── rate-limiter.ts
+│   │   │   │   └── validate-request.ts
+│   │   │   ├── modules/
+│   │   │   │   ├── audit/
+│   │   │   │   │   ├── repository.ts
+│   │   │   │   │   ├── routes.ts
+│   │   │   │   │   └── service.ts
+│   │   │   │   ├── auth/
+│   │   │   │   │   ├── repository.ts
+│   │   │   │   │   ├── routes.ts
+│   │   │   │   │   └── service.ts
+│   │   │   │   ├── menu/
+│   │   │   │   │   ├── repository.ts
+│   │   │   │   │   ├── routes.ts
+│   │   │   │   │   └── service.ts
+│   │   │   │   ├── orders/
+│   │   │   │   │   ├── repository.ts
+│   │   │   │   │   ├── routes.ts
+│   │   │   │   │   └── service.ts
+│   │   │   │   ├── public/
+│   │   │   │   │   ├── repository.ts
+│   │   │   │   │   ├── routes.ts
+│   │   │   │   │   └── service.ts
+│   │   │   │   ├── reservations/
+│   │   │   │   │   ├── repository.ts
+│   │   │   │   │   ├── routes.ts
+│   │   │   │   │   └── service.ts
+│   │   │   │   └── seo/
+│   │   │   │   │   ├── routes.ts
+│   │   │   │   │   └── ssr-middleware.ts
+│   │   │   ├── scripts/
+│   │   │   │   └── bootstrap-owner.ts
+│   │   │   ├── types/
+│   │   │   │   └── express.d.ts
+│   │   │   ├── app.ts
+│   │   │   └── server.ts
+│   │   ├── tests/
+│   │   │   ├── helpers/
+│   │   │   │   └── in-memory-stores.ts
+│   │   │   ├── auth.test.ts
+│   │   │   ├── database.integration.test.ts
+│   │   │   ├── env.test.ts
+│   │   │   ├── health.test.ts
+│   │   │   ├── menu.test.ts
+│   │   │   ├── money-time.test.ts
+│   │   │   ├── orders.test.ts
+│   │   │   ├── public.test.ts
+│   │   │   ├── reservations.postgres.integration.test.ts
+│   │   │   ├── reservations.test.ts
+│   │   │   └── security.test.ts
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   └── vitest.config.ts
+│   └── web/
+│   │   ├── scripts/
+│   │   │   └── prerender.mjs
+│   │   ├── src/
+│   │   │   ├── app/
+│   │   │   │   ├── cart-store.ts
+│   │   │   │   ├── CartContext.tsx
+│   │   │   │   ├── public-settings-store.ts
+│   │   │   │   └── PublicSettingsContext.tsx
+│   │   │   ├── components/
+│   │   │   │   ├── layout/
+│   │   │   │   │   ├── MobileNavDrawer.tsx
+│   │   │   │   │   ├── navigation.ts
+│   │   │   │   │   ├── PageIntro.tsx
+│   │   │   │   │   ├── SiteFooter.tsx
+│   │   │   │   │   └── SiteHeader.tsx
+│   │   │   │   ├── seo/
+│   │   │   │   │   └── SeoHead.tsx
+│   │   │   │   └── ui/
+│   │   │   │   │   ├── button-styles.ts
+│   │   │   │   │   ├── Button.tsx
+│   │   │   │   │   ├── EditorialRule.tsx
+│   │   │   │   │   ├── Eyebrow.tsx
+│   │   │   │   │   ├── focus-utils.ts
+│   │   │   │   │   ├── Icons.tsx
+│   │   │   │   │   ├── PhotoPlaceholder.tsx
+│   │   │   │   │   ├── PlaceholderNotice.tsx
+│   │   │   │   │   └── StatusBanner.tsx
+│   │   │   ├── features/
+│   │   │   │   ├── cart/
+│   │   │   │   │   ├── CartDrawer.tsx
+│   │   │   │   │   └── MobileCartBar.tsx
+│   │   │   │   ├── checkout/
+│   │   │   │   │   └── CheckoutAndTracking.test.tsx
+│   │   │   │   ├── menu/
+│   │   │   │   │   ├── ItemCustomizationModal.tsx
+│   │   │   │   │   ├── MenuAndCart.test.tsx
+│   │   │   │   │   ├── MenuFiltersBar.tsx
+│   │   │   │   │   └── MenuItemCard.tsx
+│   │   │   │   └── reservations/
+│   │   │   │   │   ├── date-utils.ts
+│   │   │   │   │   ├── ReservationBookingForm.tsx
+│   │   │   │   │   └── Reservations.test.tsx
+│   │   │   ├── layouts/
+│   │   │   │   └── PublicEditorialLayout.tsx
+│   │   │   ├── lib/
+│   │   │   │   └── api.ts
+│   │   │   ├── pages/
+│   │   │   │   └── public/
+│   │   │   │   │   ├── AboutPage.tsx
+│   │   │   │   │   ├── CheckoutPage.tsx
+│   │   │   │   │   ├── ContactPage.tsx
+│   │   │   │   │   ├── HomePage.tsx
+│   │   │   │   │   ├── LocationPage.tsx
+│   │   │   │   │   ├── MenuPage.tsx
+│   │   │   │   │   ├── NotFoundPage.tsx
+│   │   │   │   │   ├── OpeningHoursPage.tsx
+│   │   │   │   │   ├── OrderTrackPage.tsx
+│   │   │   │   │   ├── PoliciesPage.tsx
+│   │   │   │   │   ├── ReservePage.tsx
+│   │   │   │   │   └── ReserveTrackPage.tsx
+│   │   │   ├── styles/
+│   │   │   │   ├── index.css
+│   │   │   │   └── tokens.css
+│   │   │   ├── test/
+│   │   │   │   └── setup.ts
+│   │   │   ├── App.test.tsx
+│   │   │   ├── App.tsx
+│   │   │   ├── entry-server.tsx
+│   │   │   ├── main.tsx
+│   │   │   └── vite-env.d.ts
+│   │   ├── index.html
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   ├── vite.config.ts
+│   │   └── vitest.config.ts
+├── docs/
+│   ├── ACCEPTANCE_CRITERIA.md
+│   ├── ADMIN_AUTH.md
+│   ├── ARCHITECTURE.md
+│   ├── DATA_MODEL.md
+│   ├── DATABASE_MIGRATIONS.md
+│   ├── DESIGN_SYSTEM.md
+│   ├── IMPLEMENTATION_PLAN.md
+│   ├── OPEN_DECISIONS.md
+│   ├── PROJECT_BRIEF.md
+│   ├── SECURITY.md
+│   └── SEO_AND_ANALYTICS.md
+├── packages/
+│   └── shared/
+│   │   ├── src/
+│   │   │   ├── api.ts
+│   │   │   ├── auth.ts
+│   │   │   ├── domain.ts
+│   │   │   ├── enums.ts
+│   │   │   ├── index.ts
+│   │   │   ├── menu.ts
+│   │   │   ├── orders.ts
+│   │   │   ├── public.ts
+│   │   │   ├── reservations.ts
+│   │   │   └── seo.ts
+│   │   ├── tests/
+│   │   │   ├── auth.test.ts
+│   │   │   ├── domain.test.ts
+│   │   │   ├── menu.test.ts
+│   │   │   ├── orders.test.ts
+│   │   │   ├── public.test.ts
+│   │   │   ├── reservations.test.ts
+│   │   │   └── schemas.test.ts
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   └── vitest.config.ts
+├── AGENTS.md
+├── desc.md
+├── eslint.config.mjs
+├── package-lock.json
+├── package.json
+├── README.md
+├── skills.md
+├── tsconfig.base.json
+└── ui.md

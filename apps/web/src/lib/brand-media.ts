@@ -1,0 +1,117 @@
+import latteTableImg from '../images/39ee9503-e241-42ee-8daa-dcaa7dd7cda6.webp';
+import communityTableImg from '../images/3e24036a-1ead-4898-93a9-83d3990c57f1.webp';
+import baristaCounterImg from '../images/71d0a836-0feb-40ac-9a1a-340d53262b0f.webp';
+import heroExteriorImg from '../images/bea78e62-b18f-4510-8a02-42e7223354bc.webp';
+import diningRoomImg from '../images/dd8f6c12-6274-4b03-85e6-f76faf32000f.webp';
+import storefrontEntranceImg from '../images/f944d9a0-880c-4e65-a089-97e02f53f749.webp';
+
+export type BrandAspect = '3/4' | '4/5' | '16/10' | '1/1';
+
+export interface BrandPhoto {
+  readonly src: string;
+  readonly alt: string;
+  readonly width: number;
+  readonly height: number;
+  readonly aspectRatio: BrandAspect;
+  readonly objectPosition?: string;
+  readonly caption?: string;
+}
+
+export const BRAND_MEDIA = {
+  heroExterior: {
+    src: heroExteriorImg,
+    alt: 'Exterior of Amour and Cafe with olive-green timber framing, brass signage, outdoor tables, and students walking beside the IIIT Kota campus in Ranpur',
+    width: 1752,
+    height: 2336,
+    aspectRatio: '3/4',
+    objectPosition: '50% 50%',
+    caption: 'Amour and Cafe beside IIIT Kota, Ranpur.',
+  },
+  diningRoom: {
+    src: diningRoomImg,
+    alt: 'Sunlight across the Amour and Cafe dining room with a communal walnut table, oxblood banquettes, tall olive-framed windows, and brass pendant lamps',
+    width: 2720,
+    height: 1530,
+    aspectRatio: '16/10',
+    objectPosition: '50% 55%',
+    caption:
+      'Long walnut tables and quiet banquette corners overlooking the Ranpur campus road.',
+  },
+  latteTable: {
+    src: latteTableImg,
+    alt: 'Speckled stoneware cup of espresso with poured milk art resting on a walnut saucer and brass spoon beside a croissant on a stone table',
+    width: 2048,
+    height: 2048,
+    aspectRatio: '1/1',
+    objectPosition: '50% 50%',
+    caption:
+      'Espresso textured to order and flaky viennoiserie on travertine tables.',
+  },
+  communityTable: {
+    src: communityTableImg,
+    alt: 'Friends and students sharing coffee, pastries, notebooks, and conversation around the central timber table at Amour and Cafe',
+    width: 2720,
+    height: 1530,
+    aspectRatio: '16/10',
+    objectPosition: '32% 55%',
+    caption:
+      'Unhurried afternoon conversation and study sessions in natural daylight.',
+  },
+  baristaCounter: {
+    src: baristaCounterImg,
+    alt: 'Barista in an olive apron pouring steamed milk behind the limestone-topped espresso bar beside the pastry vitrine and glass doorway',
+    width: 2720,
+    height: 1530,
+    aspectRatio: '4/5',
+    objectPosition: '28% 50%',
+    caption:
+      'Every espresso, cold brew, and warm bake prepared to order at the counter.',
+  },
+  storefrontEntrance: {
+    src: storefrontEntranceImg,
+    alt: 'Streetfront entrance of Amour and Cafe with timber double doors, olive-green millwork, stone planters, and shaded courtyard tables',
+    width: 2720,
+    height: 1530,
+    aspectRatio: '16/10',
+    objectPosition: '50% 50%',
+    caption:
+      'Look for the olive-green timber facade, brass signage, and shaded patio tables.',
+  },
+} as const satisfies Record<string, BrandPhoto>;
+
+export interface ResolvedMenuMedia {
+  readonly src: string;
+  readonly alt: string;
+  readonly width?: number;
+  readonly height?: number;
+}
+
+/**
+ * Resolves a verified product photograph when available from the server or matched
+ * to a supplied Amour and Cafe asset, without fabricating or mismatching imagery.
+ */
+export function resolveMenuItemMedia(item: {
+  slug: string;
+  name: string;
+  imageUrl: string | null;
+  imageAlt: string;
+}): ResolvedMenuMedia | null {
+  if (item.imageUrl) {
+    return {
+      src: item.imageUrl,
+      alt: item.imageAlt || item.name,
+    };
+  }
+
+  const normalizedName = item.name.replace(/^\[PLACEHOLDER\]\s*/i, '').trim().toLowerCase();
+  if (item.slug === 'placeholder-house-latte' || normalizedName === 'house latte') {
+    return {
+      src: BRAND_MEDIA.latteTable.src,
+      alt: 'House Latte served in speckled stoneware with steamed milk art at Amour and Cafe',
+      width: BRAND_MEDIA.latteTable.width,
+      height: BRAND_MEDIA.latteTable.height,
+    };
+  }
+
+  return null;
+}
