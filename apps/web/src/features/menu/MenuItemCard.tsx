@@ -57,7 +57,7 @@ export function MenuItemCard({
 
             {isSoldOut && (
               <div className="absolute top-3 left-3 rounded-[2px] border border-oxblood bg-oxblood px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-parchment">
-                Sold Out
+                Out of Stock
               </div>
             )}
 
@@ -72,7 +72,7 @@ export function MenuItemCard({
             <div className="flex items-center justify-between border-b border-olive-nocturne/12 bg-limestone/35 px-5 py-2.5">
               {isSoldOut ? (
                 <span className="rounded-[2px] border border-oxblood bg-oxblood px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-parchment">
-                  Sold Out
+                  Out of Stock
                 </span>
               ) : (
                 <span className="rounded-[2px] border border-aged-brass/60 bg-olive-nocturne px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-parchment">

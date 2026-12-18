@@ -6,6 +6,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { usePublicSettings } from '../../app/public-settings-store';
+import { useTrack } from '../../app/track-store';
 import { PageIntro } from '../../components/layout/PageIntro';
 import { Button, LinkButton } from '../../components/ui/Button';
 import { Eyebrow } from '../../components/ui/Eyebrow';
@@ -28,6 +29,7 @@ export function ReserveTrackPage() {
   const { token = '' } = useParams<{ token: string }>();
   const location = useLocation();
   const { settings } = usePublicSettings();
+  const { syncReservationFromPublicDto } = useTrack();
 
   const justCreated = Boolean(
     (location.state as { justCreated?: boolean } | null)?.justCreated,
@@ -65,6 +67,7 @@ export function ReserveTrackPage() {
     fetchTrackedReservation(token, controller.signal).then(
       (data) => {
         setReservation(data);
+        syncReservationFromPublicDto(data);
         setLoadState('ready');
         setErrorMessage(null);
       },
@@ -91,7 +94,7 @@ export function ReserveTrackPage() {
     return () => {
       controller.abort();
     };
-  }, [token, refreshIndex]);
+  }, [token, refreshIndex, syncReservationFromPublicDto]);
 
   const handleCopyLink = async () => {
     if (typeof window === 'undefined') {
@@ -118,6 +121,7 @@ export function ReserveTrackPage() {
     try {
       const updated = await cancelTrackedReservation(token);
       setReservation(updated);
+      syncReservationFromPublicDto(updated);
       setConfirmingCancel(false);
       setCancelSuccessNotice(
         'Your reservation has been cancelled and your seats have been released.',

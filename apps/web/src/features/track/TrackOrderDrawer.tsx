@@ -106,7 +106,7 @@ export function TrackBookingPanel({
       const trimmedPhone = phoneToUse.trim();
       if (!normalizedCode || !trimmedPhone) {
         setLookupError(
-          'Please enter both your booking code (ORD-... or RES-...) and mobile number.',
+          'Please enter both your booking code (AMR-... or TBL-...) and mobile number.',
         );
         return;
       }
@@ -318,8 +318,8 @@ export function TrackBookingPanel({
           Find an Order or Reservation
         </h3>
         <p className="mt-1 m-0 text-xs leading-relaxed text-charcoal-olive/85">
-          Enter your order number (e.g. ORD-...) or reservation confirmation
-          code (RES-...) along with the mobile number used at booking.
+          Enter your order number (e.g. AMR-...) or reservation confirmation
+          code (TBL-...) along with the mobile number used at booking.
         </p>
 
         <div
@@ -340,7 +340,7 @@ export function TrackBookingPanel({
               onChange={(event) => {
                 setCodeInput(event.target.value.toUpperCase());
               }}
-              placeholder="ORD-... or RES-..."
+              placeholder="AMR-... or TBL-..."
               className="mt-1.5 min-h-[44px] w-full rounded-[2px] border border-olive-nocturne/30 bg-parchment px-3.5 py-2 text-sm tabular-nums uppercase text-olive-nocturne focus:border-oxblood focus:outline-none"
             />
           </div>

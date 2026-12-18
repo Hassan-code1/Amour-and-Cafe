@@ -13,6 +13,7 @@ export function ActiveBookingBanner() {
   if (
     activeBookings.length === 0 ||
     pathname === '/track' ||
+    pathname.startsWith('/admin') ||
     pathname.startsWith('/orders/track/') ||
     pathname.startsWith('/reservations/track/')
   ) {

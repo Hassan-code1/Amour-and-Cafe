@@ -822,7 +822,7 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
         metadata: { synthetic: true, environment: process.env.NODE_ENV ?? 'development' },
       },
     });
-  });
+  }, { timeout: 60000, maxWait: 15000 });
 }
 
 async function main(): Promise<void> {

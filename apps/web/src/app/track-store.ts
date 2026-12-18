@@ -42,6 +42,10 @@ export interface TrackContextValue {
     booking: TrackedBookingDto,
     customerPhone?: string,
   ) => void;
+  syncOrderFromPublicDto: (order: PublicOrderTrackingDto) => void;
+  syncReservationFromPublicDto: (
+    reservation: PublicReservationTrackingDto,
+  ) => void;
   dismissBooking: (kind: 'ORDER' | 'RESERVATION', code: string) => void;
 }
 

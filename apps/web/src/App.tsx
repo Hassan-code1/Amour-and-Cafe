@@ -1,8 +1,9 @@
 import type { PublicCafeSettingsDto } from '@cafe/shared';
 import { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { CartProvider } from './app/CartContext';
 import { PublicSettingsProvider } from './app/PublicSettingsContext';
+import { RequireStaffRole, StaffAuthProvider } from './app/StaffAuthContext';
 import { TrackProvider } from './app/TrackContext';
 import { CartDrawer } from './features/cart/CartDrawer';
 import { ItemCustomizationModal } from './features/menu/ItemCustomizationModal';
@@ -10,6 +11,9 @@ import { ActiveBookingBanner } from './features/track/ActiveBookingBanner';
 import { TrackOrderDrawer } from './features/track/TrackOrderDrawer';
 import { PublicEditorialLayout } from './layouts/PublicEditorialLayout';
 import { refreshScrollTriggers } from './lib/motion';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminLoginPage } from './pages/admin/AdminLoginPage';
+import { ManagerOperationsPage } from './pages/admin/ManagerOperationsPage';
 import { AboutPage } from './pages/public/AboutPage';
 import { CheckoutPage } from './pages/public/CheckoutPage';
 import { ContactPage } from './pages/public/ContactPage';
@@ -66,32 +70,52 @@ export function AppShell({
     >
       <CartProvider disableClientFetch={disableClientFetch}>
         <TrackProvider>
-          <ScrollManager />
-          <ActiveBookingBanner />
-          <Routes>
-            <Route element={<PublicEditorialLayout />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/menu" element={<MenuPage />} />
-              <Route path="/checkout" element={<CheckoutPage />} />
-              <Route path="/orders/track/:token" element={<OrderTrackPage />} />
-              <Route path="/reserve" element={<ReservePage />} />
+          <StaffAuthProvider>
+            <ScrollManager />
+            <ActiveBookingBanner />
+            <Routes>
+              <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
+              <Route path="/admin/login" element={<AdminLoginPage />} />
               <Route
-                path="/reservations/track/:token"
-                element={<ReserveTrackPage />}
+                path="/admin/dashboard"
+                element={
+                  <RequireStaffRole allowedRoles={['admin']}>
+                    <AdminDashboardPage />
+                  </RequireStaffRole>
+                }
               />
-              <Route path="/track" element={<TrackPage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/hours" element={<OpeningHoursPage />} />
-              <Route path="/location" element={<LocationPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/policies" element={<PoliciesPage />} />
-              <Route path="/privacy" element={<PoliciesPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Route>
-          </Routes>
-          <ItemCustomizationModal />
-          <CartDrawer />
-          <TrackOrderDrawer />
+              <Route
+                path="/admin/operations"
+                element={
+                  <RequireStaffRole allowedRoles={['admin', 'manager']}>
+                    <ManagerOperationsPage />
+                  </RequireStaffRole>
+                }
+              />
+              <Route element={<PublicEditorialLayout />}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/menu" element={<MenuPage />} />
+                <Route path="/checkout" element={<CheckoutPage />} />
+                <Route path="/orders/track/:token" element={<OrderTrackPage />} />
+                <Route path="/reserve" element={<ReservePage />} />
+                <Route
+                  path="/reservations/track/:token"
+                  element={<ReserveTrackPage />}
+                />
+                <Route path="/track" element={<TrackPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/hours" element={<OpeningHoursPage />} />
+                <Route path="/location" element={<LocationPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/policies" element={<PoliciesPage />} />
+                <Route path="/privacy" element={<PoliciesPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+            </Routes>
+            <ItemCustomizationModal />
+            <CartDrawer />
+            <TrackOrderDrawer />
+          </StaffAuthProvider>
         </TrackProvider>
       </CartProvider>
     </PublicSettingsProvider>

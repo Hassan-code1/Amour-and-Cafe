@@ -36,10 +36,7 @@ export function createMenuRouter(options: {
     const catalog = await menuService.getPublicCatalog(parsed.data);
     const payload: MenuCatalogResponseDto = { data: catalog };
 
-    res.setHeader(
-      'Cache-Control',
-      'public, max-age=30, stale-while-revalidate=120',
-    );
+    res.setHeader('Cache-Control', 'no-cache');
     res.status(200).json(payload);
   });
 
@@ -52,10 +49,7 @@ export function createMenuRouter(options: {
     const item = await menuService.getPublicItemBySlug(slug);
     const payload: MenuItemDetailResponseDto = { data: item };
 
-    res.setHeader(
-      'Cache-Control',
-      'public, max-age=30, stale-while-revalidate=120',
-    );
+    res.setHeader('Cache-Control', 'no-cache');
     res.status(200).json(payload);
   });
 

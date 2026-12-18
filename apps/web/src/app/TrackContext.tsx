@@ -150,6 +150,64 @@ export function TrackProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const syncOrderFromPublicDto = useCallback(
+    (order: PublicOrderTrackingDto) => {
+      const current = getRecentBookingsSnapshot();
+      const existing = current.find(
+        (item) => item.kind === 'ORDER' && item.code === order.orderNumber,
+      );
+      if (!existing) {
+        return;
+      }
+      const updated: RecentTrackedBooking = {
+        ...existing,
+        trackingToken: order.trackingToken,
+        customerName: order.customerName,
+        status: order.status,
+        summaryLabel: buildOrderSummaryLabel(order),
+      };
+      if (
+        existing.status === updated.status &&
+        existing.summaryLabel === updated.summaryLabel &&
+        existing.customerName === updated.customerName
+      ) {
+        return;
+      }
+      upsertRecentBooking(updated);
+    },
+    [],
+  );
+
+  const syncReservationFromPublicDto = useCallback(
+    (reservation: PublicReservationTrackingDto) => {
+      const current = getRecentBookingsSnapshot();
+      const existing = current.find(
+        (item) =>
+          item.kind === 'RESERVATION' &&
+          item.code === reservation.confirmationCode,
+      );
+      if (!existing) {
+        return;
+      }
+      const updated: RecentTrackedBooking = {
+        ...existing,
+        trackingToken: reservation.trackingToken,
+        customerName: reservation.customerName,
+        status: reservation.status,
+        summaryLabel: buildReservationSummaryLabel(reservation),
+      };
+      if (
+        existing.status === updated.status &&
+        existing.summaryLabel === updated.summaryLabel &&
+        existing.customerName === updated.customerName
+      ) {
+        return;
+      }
+      upsertRecentBooking(updated);
+    },
+    [],
+  );
+
   const dismissBooking = useCallback(
     (kind: 'ORDER' | 'RESERVATION', code: string) => {
       removeRecentBooking(kind, code);
@@ -170,6 +228,8 @@ export function TrackProvider({ children }: { children: ReactNode }) {
       recordOrderBooking,
       recordReservationBooking,
       syncBookingFromDto,
+      syncOrderFromPublicDto,
+      syncReservationFromPublicDto,
       dismissBooking,
     }),
     [
@@ -183,6 +243,8 @@ export function TrackProvider({ children }: { children: ReactNode }) {
       recordOrderBooking,
       recordReservationBooking,
       syncBookingFromDto,
+      syncOrderFromPublicDto,
+      syncReservationFromPublicDto,
       dismissBooking,
     ],
   );

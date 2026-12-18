@@ -7,4 +7,5 @@ export * from './orders.js';
 export * from './public.js';
 export * from './reservations.js';
 export * from './seo.js';
+export * from './staff.js';
 export * from './track.js';

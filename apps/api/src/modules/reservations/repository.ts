@@ -1106,7 +1106,7 @@ export class PrismaReservationRepository implements ReservationRepository {
           }),
           created: true,
         };
-      });
+      }, { timeout: 45000, maxWait: 20000 });
     } catch (error: unknown) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&

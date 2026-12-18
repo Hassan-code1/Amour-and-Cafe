@@ -54,7 +54,7 @@ export function TestimonialsSection() {
       <div className="editorial-container">
         <div className="grid grid-cols-1 gap-6 pb-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <Eyebrow tone="oxblood">03 · Voices from Campus &amp; Kota</Eyebrow>
+            <Eyebrow tone="oxblood">04 · Voices from Campus &amp; Kota</Eyebrow>
             <h2
               id="home-testimonials-heading"
               className="mt-3 m-0 font-display text-[34px] leading-[1.08] font-medium text-olive-nocturne md:text-[46px]"

@@ -2,9 +2,11 @@ import {
   DAY_OF_WEEK_LABELS,
   formatTime12h,
   getCafeNowStatus,
+  type MenuItemDto,
 } from '@cafe/shared';
-import { Fragment, useRef } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useCart } from '../../app/cart-store';
 import { usePublicSettings } from '../../app/public-settings-store';
 import { TestimonialsSection } from '../../components/sections/TestimonialsSection';
 import { VisitCampusSection } from '../../components/sections/VisitCampusSection';
@@ -14,9 +16,11 @@ import { EditorialRule } from '../../components/ui/EditorialRule';
 import { Eyebrow } from '../../components/ui/Eyebrow';
 import { ArrowRightIcon, ClockIcon } from '../../components/ui/Icons';
 import { PhotoCursorPill } from '../../components/ui/PhotoCursorPill';
+import { MenuItemCard } from '../../features/menu/MenuItemCard';
 import { useHomeScrollChoreography } from '../../hooks/useHomeScrollChoreography';
+import { fetchPublicMenu } from '../../lib/api';
 import { BRAND_MEDIA } from '../../lib/brand-media';
-import { MagneticHairlineButton } from '../../lib/motion';
+import { MagneticHairlineButton, refreshScrollTriggers } from '../../lib/motion';
 
 const SPACE_PARAGRAPH_ONE =
   'Set steps from the IIIT Kota campus in Ranpur, Amour and Cafe pairs sunlit tall windows with warm walnut tables, quiet oxblood banquettes, and an unhurried espresso counter.';
@@ -37,10 +41,53 @@ function renderInkWords(text: string) {
 }
 
 export function HomePage() {
-  const { settings } = usePublicSettings();
+  const { settings, status: settingsStatus } = usePublicSettings();
+  const { syncMenuCatalog, openAddCustomizer, addItem } = useCart();
   const rootRef = useRef<HTMLDivElement>(null);
+  const [featuredItems, setFeaturedItems] = useState<readonly MenuItemDto[]>(
+    [],
+  );
+  const [recentlyAddedItemId, setRecentlyAddedItemId] = useState<string | null>(
+    null,
+  );
   const nowStatus = getCafeNowStatus(settings);
   const todayLabel = DAY_OF_WEEK_LABELS[nowStatus.dayOfWeek] ?? 'Today';
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || settingsStatus === 'loading') {
+      return undefined;
+    }
+    const controller = new AbortController();
+    fetchPublicMenu({}, controller.signal)
+      .then((catalog) => {
+        syncMenuCatalog(catalog.items);
+        const featured = catalog.items.filter((item) => item.isFeatured);
+        setFeaturedItems((featured.length > 0 ? featured : catalog.items).slice(0, 6));
+        window.requestAnimationFrame(() => {
+          refreshScrollTriggers(true);
+        });
+      })
+      .catch(() => {
+        // Keep editorial homepage resilient if menu service is unavailable
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [syncMenuCatalog, settingsStatus]);
+
+  const handleQuickAdd = useCallback(
+    (item: MenuItemDto) => {
+      const result = addItem(item, [], 1);
+      if (result.ok) {
+        setRecentlyAddedItemId(item.id);
+        window.setTimeout(() => {
+          setRecentlyAddedItemId((prev) => (prev === item.id ? null : prev));
+        }, 1800);
+      }
+    },
+    [addItem],
+  );
 
   const todayHoursLabel =
     nowStatus.todayBlackout?.ordersBlocked &&
@@ -491,7 +538,49 @@ export function HomePage() {
         />
       </section>
 
-      <TestimonialsSection />
+      <div data-home-featured-host>
+        {featuredItems.length > 0 && (
+          <section
+            aria-labelledby="home-signature-heading"
+            className="border-b border-olive-nocturne/15 bg-parchment py-16 md:py-22"
+          >
+            <div className="editorial-container">
+              <div className="flex flex-col gap-4 border-b border-olive-nocturne/15 pb-6 md:flex-row md:items-end md:justify-between">
+                <div>
+                  <Eyebrow tone="oxblood">03 · Signature Bar &amp; Bakehouse</Eyebrow>
+                  <h2
+                    id="home-signature-heading"
+                    className="mt-2 font-display text-[32px] leading-[1.12] font-medium text-olive-nocturne md:text-[40px]"
+                  >
+                    Poured and baked fresh daily
+                  </h2>
+                </div>
+                <LinkButton to="/menu" variant="editorial">
+                  <span>View Full Menu</span>
+                  <ArrowRightIcon />
+                </LinkButton>
+              </div>
+
+              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {featuredItems.map((item) => (
+                  <MenuItemCard
+                    key={item.id}
+                    item={item}
+                    onCustomize={openAddCustomizer}
+                    onQuickAdd={handleQuickAdd}
+                    justAdded={recentlyAddedItemId === item.id}
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* Keep TestimonialsSection inside a stable host so GSAP ScrollTrigger pin-spacer never reparents a direct child of rootRef */}
+      <div data-testimonials-pin-host>
+        <TestimonialsSection />
+      </div>
 
       <VisitCampusSection />
     </div>

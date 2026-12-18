@@ -84,6 +84,91 @@ export const BRAND_MEDIA = {
   },
 } as const satisfies Record<string, BrandPhoto>;
 
+export interface MenuImageAsset {
+  readonly path: string;
+  readonly filename: string;
+  readonly label: string;
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+  readonly objectPosition?: string;
+}
+
+export const MENU_IMAGE_GALLERY: readonly MenuImageAsset[] = [
+  {
+    path: '/src/images/39ee9503-e241-42ee-8daa-dcaa7dd7cda6.webp',
+    filename: '39ee9503-e241-42ee-8daa-dcaa7dd7cda6.webp',
+    label: 'Cappuccino & Stoneware Table',
+    src: latteTableImg,
+    width: 2048,
+    height: 2048,
+    objectPosition: '50% 50%',
+  },
+  {
+    path: '/src/images/71d0a836-0feb-40ac-9a1a-340d53262b0f.webp',
+    filename: '71d0a836-0feb-40ac-9a1a-340d53262b0f.webp',
+    label: 'Barista Pour & Cortado Bar',
+    src: baristaCounterImg,
+    width: 2720,
+    height: 1530,
+    objectPosition: '28% 50%',
+  },
+  {
+    path: '/src/images/fe45b221-8714-45a5-a660-b9d510c9dd93.webp',
+    filename: 'fe45b221-8714-45a5-a660-b9d510c9dd93.webp',
+    label: 'Iced Valencia Orange Espresso Tonic',
+    src: espressoTonicImg,
+    width: 1752,
+    height: 2336,
+    objectPosition: '50% 62%',
+  },
+  {
+    path: '/src/images/7868aa1f-594e-4bca-8cb1-e18c7da51f8f.webp',
+    filename: '7868aa1f-594e-4bca-8cb1-e18c7da51f8f.webp',
+    label: 'Truffle Mushroom Croissant & Bakes',
+    src: mushroomCroissantImg,
+    width: 1752,
+    height: 2336,
+    objectPosition: '50% 64%',
+  },
+  {
+    path: '/src/images/d44be895-42b9-4f6b-aed3-c6dca0693a00.webp',
+    filename: 'd44be895-42b9-4f6b-aed3-c6dca0693a00.webp',
+    label: 'Avocado Feta Sourdough Tartine',
+    src: avocadoToastImg,
+    width: 1752,
+    height: 2336,
+    objectPosition: '50% 72%',
+  },
+  {
+    path: '/src/images/9fa39929-b1aa-497f-a331-ffd641dc6c31.webp',
+    filename: '9fa39929-b1aa-497f-a331-ffd641dc6c31.webp',
+    label: 'Saffron Pistachio Tres Leches',
+    src: saffronTresLechesImg,
+    width: 1752,
+    height: 2336,
+    objectPosition: '50% 64%',
+  },
+  {
+    path: '/src/images/e53e8cc8-00d4-45ce-8815-16be3d59fd62.webp',
+    filename: 'e53e8cc8-00d4-45ce-8815-16be3d59fd62.webp',
+    label: 'Burnt Basque Cheesecake',
+    src: basqueCheesecakeImg,
+    width: 1752,
+    height: 2336,
+    objectPosition: '50% 64%',
+  },
+  {
+    path: '/src/images/3e24036a-1ead-4898-93a9-83d3990c57f1.webp',
+    filename: '3e24036a-1ead-4898-93a9-83d3990c57f1.webp',
+    label: 'Morning Table & Student Spread',
+    src: communityTableImg,
+    width: 2720,
+    height: 1530,
+    objectPosition: '32% 55%',
+  },
+];
+
 export interface ResolvedMenuMedia {
   readonly src: string;
   readonly alt: string;
@@ -98,19 +183,23 @@ const SUPPLIED_MENU_MEDIA: readonly {
   readonly media: ResolvedMenuMedia;
 }[] = [
   {
-    slugs: ['placeholder-house-latte'],
-    names: ['house latte'],
+    slugs: ['placeholder-house-latte', 'cappuccino', 'classic-cold-coffee'],
+    names: ['house latte', 'cappuccino', 'classic cold coffee'],
     media: {
       src: latteTableImg,
-      alt: 'House Latte served in speckled stoneware with steamed milk art at Amour and Cafe',
+      alt: 'House espresso served in speckled stoneware with steamed milk art at Amour and Cafe',
       width: 2048,
       height: 2048,
       objectPosition: '50% 50%',
     },
   },
   {
-    slugs: ['placeholder-espresso-tonic'],
-    names: ['iced espresso tonic', 'espresso tonic'],
+    slugs: ['placeholder-espresso-tonic', 'iced-valencia-orange-espresso-tonic'],
+    names: [
+      'iced espresso tonic',
+      'espresso tonic',
+      'iced valencia orange espresso tonic',
+    ],
     media: {
       src: espressoTonicImg,
       alt: 'Iced Espresso Tonic in a fluted glass on a walnut coaster with dehydrated blood orange and fresh rosemary',
@@ -120,8 +209,12 @@ const SUPPLIED_MENU_MEDIA: readonly {
     },
   },
   {
-    slugs: ['placeholder-mushroom-cheese-croissant'],
-    names: ['mushroom & cheese croissant', 'mushroom cheese croissant'],
+    slugs: ['placeholder-mushroom-cheese-croissant', 'truffle-mushroom-croissant'],
+    names: [
+      'mushroom & cheese croissant',
+      'mushroom cheese croissant',
+      'truffle mushroom croissant',
+    ],
     media: {
       src: mushroomCroissantImg,
       alt: 'Halved flaky croissant filled with sautéed mushrooms, melted cheese, and thyme on a stoneware plate',
@@ -131,8 +224,15 @@ const SUPPLIED_MENU_MEDIA: readonly {
     },
   },
   {
-    slugs: ['placeholder-avocado-sourdough-toast'],
-    names: ['avocado sourdough toast', 'avocado toast'],
+    slugs: [
+      'placeholder-avocado-sourdough-toast',
+      'avocado-feta-sourdough-tartine',
+    ],
+    names: [
+      'avocado sourdough toast',
+      'avocado toast',
+      'avocado feta sourdough tartine',
+    ],
     media: {
       src: avocadoToastImg,
       alt: 'Smashed avocado on thick-cut sourdough toast topped with crumbled feta, dukkah seeds, pickled red onions, and microgreens',
@@ -142,7 +242,7 @@ const SUPPLIED_MENU_MEDIA: readonly {
     },
   },
   {
-    slugs: ['placeholder-basque-cheesecake'],
+    slugs: ['placeholder-basque-cheesecake', 'burnt-basque-cheesecake'],
     names: ['burnt basque cheesecake', 'basque cheesecake'],
     media: {
       src: basqueCheesecakeImg,
@@ -153,7 +253,7 @@ const SUPPLIED_MENU_MEDIA: readonly {
     },
   },
   {
-    slugs: ['placeholder-saffron-tres-leches'],
+    slugs: ['placeholder-saffron-tres-leches', 'saffron-pistachio-tres-leches'],
     names: ['saffron pistachio tres leches', 'saffron tres leches'],
     media: {
       src: saffronTresLechesImg,
@@ -164,6 +264,17 @@ const SUPPLIED_MENU_MEDIA: readonly {
     },
   },
 ];
+
+export function resolveImagePathToAssetSrc(rawPath: string): string {
+  const trimmed = rawPath.trim();
+  const galleryMatch = MENU_IMAGE_GALLERY.find(
+    (entry) =>
+      entry.path === trimmed ||
+      entry.filename === trimmed ||
+      trimmed.endsWith(`/${entry.filename}`),
+  );
+  return galleryMatch ? galleryMatch.src : trimmed;
+}
 
 /**
  * Resolves a verified product photograph when available from the server or matched
@@ -176,13 +287,32 @@ export function resolveMenuItemMedia(item: {
   imageAlt: string;
 }): ResolvedMenuMedia | null {
   if (item.imageUrl) {
+    const trimmed = item.imageUrl.trim();
+    const galleryMatch = MENU_IMAGE_GALLERY.find(
+      (entry) =>
+        entry.path === trimmed ||
+        entry.filename === trimmed ||
+        trimmed.endsWith(`/${entry.filename}`),
+    );
+    if (galleryMatch) {
+      return {
+        src: galleryMatch.src,
+        alt: item.imageAlt || item.name,
+        width: galleryMatch.width,
+        height: galleryMatch.height,
+        objectPosition: galleryMatch.objectPosition,
+      };
+    }
     return {
-      src: item.imageUrl,
+      src: trimmed,
       alt: item.imageAlt || item.name,
     };
   }
 
-  const normalizedName = item.name.replace(/^\[PLACEHOLDER\]\s*/i, '').trim().toLowerCase();
+  const normalizedName = item.name
+    .replace(/^\[PLACEHOLDER\]\s*/i, '')
+    .trim()
+    .toLowerCase();
   const match = SUPPLIED_MENU_MEDIA.find(
     (entry) =>
       entry.slugs.includes(item.slug) || entry.names.includes(normalizedName),

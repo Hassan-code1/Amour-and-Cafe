@@ -54,7 +54,7 @@ export function TrackPage() {
                 <dl className="mt-4 m-0 divide-y divide-olive-nocturne/15 border-y border-olive-nocturne/15 text-xs">
                   <div className="py-3">
                     <dt className="font-semibold uppercase tracking-[0.12em] text-olive-nocturne">
-                      Cafe Orders (ORD-...)
+                      Cafe Orders (AMR-...)
                     </dt>
                     <dd className="mt-1 m-0 leading-relaxed text-charcoal-olive">
                       Eligible for instant self-cancellation while status is{' '}
@@ -64,7 +64,7 @@ export function TrackPage() {
                   </div>
                   <div className="py-3">
                     <dt className="font-semibold uppercase tracking-[0.12em] text-olive-nocturne">
-                      Table Reservations (RES-...)
+                      Table Reservations (TBL-...)
                     </dt>
                     <dd className="mt-1 m-0 leading-relaxed text-charcoal-olive">
                       Confirmed bookings can be cancelled online up to{' '}

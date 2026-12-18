@@ -49,6 +49,7 @@ export const PUBLIC_INDEXABLE_ROUTES: readonly PublicRouteDescriptor[] = [
 export const NON_INDEXABLE_PREFIXES: readonly string[] = [
   '/admin',
   '/checkout',
+  '/track',
   '/orders/track',
   '/reservations/track',
 ];
@@ -195,9 +196,21 @@ export function buildSeoMetadata(
 
   if (!matched || isNonIndexable) {
     const canonicalUrl = `${origin}${pathname}`;
+    let nonIndexableTitle = brand;
+    if (pathname.startsWith('/track')) {
+      nonIndexableTitle = `Track or Cancel Booking — ${brand}`;
+    } else if (pathname.startsWith('/checkout')) {
+      nonIndexableTitle = `Checkout — ${brand}`;
+    } else if (pathname.startsWith('/orders/track')) {
+      nonIndexableTitle = `Order Tracking — ${brand}`;
+    } else if (pathname.startsWith('/reservations/track')) {
+      nonIndexableTitle = `Reservation Details — ${brand}`;
+    } else if (pathname.startsWith('/admin')) {
+      nonIndexableTitle = `Staff Console — ${brand}`;
+    }
     return {
       title: isNonIndexable
-        ? brand
+        ? nonIndexableTitle
         : `Page Not Found — ${brand}`,
       description: isNonIndexable
         ? `${brand} operational and tracking pages.`

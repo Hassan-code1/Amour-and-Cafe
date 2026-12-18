@@ -8,10 +8,15 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getAllowedOrigins, type ApiEnv } from './config/env.js';
 import { prisma } from './lib/db.js';
-import { checkSupabaseServerStatus } from './lib/supabase.js';
+import {
+  checkSupabaseServerStatus,
+  getSupabaseAdminClient,
+  isSupabaseServerConfigured,
+} from './lib/supabase.js';
 import { createRequireAuth } from './middleware/auth.js';
 import { createCsrfOriginMiddleware } from './middleware/csrf-origin.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
+import { createRequireStaffAuth } from './middleware/staff-auth.js';
 import {
   createLoginRateLimiter,
   createOrderCreationRateLimiter,
@@ -65,6 +70,12 @@ import { createReservationsRouter } from './modules/reservations/routes.js';
 import { ReservationService } from './modules/reservations/service.js';
 import { createSeoDiscoveryRouter } from './modules/seo/routes.js';
 import { createWebDistRouter } from './modules/seo/ssr-middleware.js';
+import {
+  SupabaseMenuRepository,
+  SupabaseOrderRepository,
+  SupabaseReservationRepository,
+} from './modules/supabase-ops/repositories.js';
+import { createSupabaseOpsRouter } from './modules/supabase-ops/routes.js';
 import { createTrackRouter } from './modules/track/routes.js';
 import { TrackService } from './modules/track/service.js';
 
@@ -150,29 +161,42 @@ export function createApp(env: ApiEnv, deps: AppDependencies = {}): Express {
   app.use(express.json({ limit: '100kb' }));
   app.use(createCsrfOriginMiddleware(env));
 
+  const supabaseAdmin =
+    env.NODE_ENV !== 'test' && isSupabaseServerConfigured(env)
+      ? getSupabaseAdminClient(env)
+      : null;
+
   const authRepository = deps.authRepository ?? new PrismaAuthRepository(prisma);
   const auditRepository =
     deps.auditRepository ?? new PrismaAuditRepository(prisma);
   const publicRepository =
     deps.publicRepository ??
-    (env.DATABASE_URL
-      ? new PrismaPublicRepository(prisma)
-      : new ProvisionalPublicRepository());
+    (supabaseAdmin
+      ? new ProvisionalPublicRepository()
+      : env.DATABASE_URL
+        ? new PrismaPublicRepository(prisma)
+        : new ProvisionalPublicRepository());
   const menuRepository =
     deps.menuRepository ??
-    (env.DATABASE_URL
-      ? new PrismaMenuRepository(prisma)
-      : new ProvisionalMenuRepository());
+    (supabaseAdmin
+      ? new SupabaseMenuRepository(supabaseAdmin)
+      : env.DATABASE_URL
+        ? new PrismaMenuRepository(prisma)
+        : new ProvisionalMenuRepository());
   const orderRepository =
     deps.orderRepository ??
-    (env.DATABASE_URL
-      ? new PrismaOrderRepository(prisma)
-      : new ProvisionalOrderRepository());
+    (supabaseAdmin
+      ? new SupabaseOrderRepository(supabaseAdmin)
+      : env.DATABASE_URL
+        ? new PrismaOrderRepository(prisma)
+        : new ProvisionalOrderRepository());
   const reservationRepository =
     deps.reservationRepository ??
-    (env.DATABASE_URL
-      ? new PrismaReservationRepository(prisma)
-      : new ProvisionalReservationRepository());
+    (supabaseAdmin
+      ? new SupabaseReservationRepository(supabaseAdmin)
+      : env.DATABASE_URL
+        ? new PrismaReservationRepository(prisma)
+        : new ProvisionalReservationRepository());
 
   const auditService = new AuditService(auditRepository);
   const authService = new AuthService(
@@ -274,6 +298,16 @@ export function createApp(env: ApiEnv, deps: AppDependencies = {}): Express {
   app.use(
     '/api/v1/admin/audit-logs',
     createAuditRouter(auditService, requireAuth),
+  );
+
+  const requireStaffAuth = createRequireStaffAuth(env);
+  app.use(
+    '/api/v1/admin',
+    createSupabaseOpsRouter({
+      env,
+      requireStaffAuth,
+      now: deps.now,
+    }),
   );
 
   const webDistDir = deps.webDistDir ?? DEFAULT_WEB_DIST_DIR;

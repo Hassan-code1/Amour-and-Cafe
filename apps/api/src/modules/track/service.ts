@@ -105,7 +105,7 @@ export class TrackService {
     );
     const now = this.now();
 
-    if (code.startsWith('RES-')) {
+    if (code.startsWith('RES-') || code.startsWith('TBL-')) {
       const reservation =
         await this.reservationRepository.findReservationByCodeAndPhone(
           code,
@@ -170,7 +170,7 @@ export class TrackService {
     );
     const now = this.now();
 
-    if (code.startsWith('RES-')) {
+    if (code.startsWith('RES-') || code.startsWith('TBL-')) {
       const cancelledReservation =
         await this.reservationRepository.cancelReservationByCodeAndPhone(
           code,

@@ -8,6 +8,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { usePublicSettings } from '../../app/public-settings-store';
+import { useTrack } from '../../app/track-store';
 import { PageIntro } from '../../components/layout/PageIntro';
 import { Button, LinkButton } from '../../components/ui/Button';
 import { Eyebrow } from '../../components/ui/Eyebrow';
@@ -48,6 +49,7 @@ function formatDateTimeInCafeTz(iso: string, timeZone: string): string {
 export function OrderTrackPage() {
   const { token = '' } = useParams<{ token: string }>();
   const { settings } = usePublicSettings();
+  const { syncOrderFromPublicDto } = useTrack();
 
   const [order, setOrder] = useState<PublicOrderTrackingDto | null>(null);
   const [loadState, setLoadState] = useState<
@@ -73,6 +75,7 @@ export function OrderTrackPage() {
     fetchTrackedOrder(token, controller.signal).then(
       (data) => {
         setOrder(data);
+        syncOrderFromPublicDto(data);
         setLoadState('ready');
         setErrorMessage(null);
       },
@@ -97,7 +100,7 @@ export function OrderTrackPage() {
     return () => {
       controller.abort();
     };
-  }, [token, refreshIndex]);
+  }, [token, refreshIndex, syncOrderFromPublicDto]);
 
   useEffect(() => {
     if (!order || !ACTIVE_POLL_STATUSES.has(order.status)) {
